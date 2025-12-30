@@ -1,0 +1,415 @@
+Phát triển ứng dụng Chat phi tập trung dựa trên blockchain — Hướng dẫn chi tiết lý thuyết (không có code)
+
+Dưới đây là bản mô tả, hướng dẫn và các bước thực hiện chi tiết, thuần lý thuyết cho đề tài: Phát triển ứng dụng Chat phi tập trung dựa trên blockchain. Tôi trình bày theo cấu trúc luận văn/thực hiện dự án để bạn có thể dùng trực tiếp cho đề cương, báo cáo hoặc làm luận văn.
+
+1. Mục tiêu & Phạm vi
+
+Mục tiêu chính
+
+Nghiên cứu và thiết kế một hệ thống chat phi tập trung (decentralized chat) tập trung vào bảo mật, quyền riêng tư và giảm phụ thuộc máy chủ trung tâm.
+
+Minh hoạ cách tích hợp Ethereum (ví, xác thực), Waku (messaging layer), IPFS (lưu trữ file) và front-end (React Native / ReactJS).
+
+Phạm vi
+
+Chỉ lý thuyết: khảo sát, phân tích yêu cầu, thiết kế kiến trúc, mô hình dữ liệu, luồng nghiệp vụ, cơ chế bảo mật, kế hoạch kiểm thử và đánh giá.
+
+Không bao gồm code thực thi hay triển khai mạng lưới thực tế.
+
+2. Khảo sát hiện trạng & nghiên cứu các ứng dụng hiện có
+
+(Mục này là mô tả cách khảo sát — nêu các sản phẩm tiêu biểu và phương pháp phân tích)
+
+2.1 Ứng dụng mẫu để khảo sát
+
+Status — messenger + wallet trên Ethereum, sử dụng P2P messaging, tập trung vào privacy và dApp access.
+
+Session — messenger phi tập trung không cần số điện thoại, dùng onion routing / metadata protection, tập trung vào ẩn danh.
+
+Element (trước đây Riot.im) — client cho Matrix protocol; phi tập trung theo kiểu federated (máy chủ độc lập), hỗ trợ E2EE (Megolm/Olm).
+
+Cách phân tích mỗi ứng dụng:
+
+Kiến trúc (P2P, federated, hybrid).
+
+Giao thức messaging (Waku, Matrix, custom).
+
+Cơ chế mã hoá (E2EE, Signal/Megolm/Olm).
+
+Quản lý danh tính (ví, public key, username).
+
+Lưu trữ file (local, IPFS, server).
+
+Ưu/nhược điểm: privacy, latency, UX, khả năng mở rộng, phức tạp triển khai.
+
+2.2 Các điểm cần rút ra
+
+Trade-off giữa phi tập trung vs hiệu năng/UX.
+
+Cách xử lý metadata leakage (ai gửi cho ai, kích thước, timestamp).
+
+Các mô hình đồng bộ (peer discovery, relay nodes, bootstrap nodes).
+
+3. Công nghệ nền tảng — khái quát lý thuyết
+
+Giải thích mục đích và vai trò từng công nghệ trong hệ thống.
+
+3.1 Ethereum
+
+Vai trò: quản lý xác thực danh tính (Sign-in with Ethereum), tùy chọn lưu metadata không nhạy cảm (ví dụ public profile, key registry) bằng smart contract.
+
+Lưu ý: không nên lưu tin nhắn hoặc dữ liệu nhạy cảm lên chain vì chi phí và public nature.
+
+3.2 Waku (thế hệ Waku/via libp2p)
+
+Là giao thức messaging phi tập trung (pub/sub, store/forward relay).
+
+Dùng để gửi/nhận message giữa các node mà không qua server trung tâm.
+
+Hỗ trợ relay nodes để tăng reachability khi client offline.
+
+3.3 IPFS
+
+Dùng để lưu trữ file đính kèm (ảnh, tệp) với content-addressed storage (CID).
+
+Chỉ lưu CID (hash) trong message; truy xuất file bằng CID khi cần.
+
+Kết hợp với pinning service để đảm bảo availability (nếu cần).
+
+3.4 Web3.js / Ethers.js
+
+Thư viện tương tác với Ethereum (ký message, gọi smart contract, lấy account).
+
+3.5 React Native (hoặc ReactJS)
+
+Front-end cho UI/UX: hiển thị conversation, quản lý keys, kết nối node Waku, upload file lên IPFS, xử lý ký/tạo chữ ký.
+
+3.6 Node.js (backend nhỏ nếu cần)
+
+Chỉ để chức năng hỗ trợ (indexing, optional relay, pinning proxy). Trong mô hình pure decentralized, backend tối thiểu.
+
+4. Thu thập & phân tích yêu cầu
+
+Chi tiết cách thực hiện khảo sát người dùng và phân tích yêu cầu.
+
+4.1 Thu thập dữ liệu người dùng
+
+Phương pháp: khảo sát trực tuyến, phỏng vấn bán cấu trúc, bảng hỏi, phân tích ứng dụng hiện tại.
+
+Thông tin thu thập:
+
+Mức độ quan tâm đến privacy/độ ẩn danh.
+
+Yêu cầu tính năng cơ bản: chat 1-1, group chat, gửi ảnh/tệp, tạo nhóm, profile, đăng nhập bằng ví.
+
+Yêu cầu phi chức năng: latency chấp nhận được, thời gian gửi/tải file, offline support, battery/CPU.
+
+4.2 Phân tích yêu cầu chức năng (ví dụ)
+
+Authentication: đăng nhập bằng ví Ethereum (signature-based).
+
+Messaging: gửi/nhận tin nhắn văn bản, hình ảnh, tệp.
+
+Encryption: E2EE cho mọi message.
+
+Offline: lưu local, re-sync khi online.
+
+Group chat: chia sẻ khóa nhóm an toàn.
+
+IPFS: upload file, lưu CID trong payload.
+
+4.3 Yêu cầu phi chức năng
+
+Bảo mật: E2EE, forward secrecy, key management an toàn.
+
+Quyền riêng tư: hạn chế metadata leakage, không lưu nội dung trên server.
+
+Hiệu năng: message latency < khoảng chấp nhận được (tùy khảo sát).
+
+Khả năng mở rộng: xử lý N người dùng, relay nodes.
+
+5. Thiết kế hệ thống (kiến trúc tổng thể)
+
+Mô tả các thành phần, luồng dữ liệu và vai trò.
+
+5.1 Thành phần chính
+
+Client (React Native / Web): UI, key store (local), connect Waku node, IPFS client, web3 wallet integration.
+
+P2P Network (Waku/libp2p): truyền tin, discovery, relay.
+
+IPFS Network: lưu trữ file.
+
+Ethereum (smart contracts): (tuỳ chọn) registry public keys, profile, group meta.
+
+Optional Supporting Nodes: bootstrap nodes, indexer, pinning service.
+
+5.2 Kiến trúc dữ liệu & luồng
+
+Người dùng đăng nhập bằng ví Ethereum → client lấy public address → verify signature để xác thực.
+
+Client tạo / quản lý cặp khóa (ephemeral + long-term).
+
+Gửi tin nhắn:
+
+Mã hoá nội dung (E2EE) bằng khóa của người nhận (hoặc khóa nhóm).
+
+Nếu có file: upload file lên IPFS → nhận CID → include CID trong payload.
+
+Tạo message object (header: sender pubkey, timestamp, msg type; payload: ciphertext, CID) → publish lên Waku topic.
+
+Nhận tin nhắn: client subscribe topic → nhận message → kiểm tra sender, giải mã, hiển thị.
+
+Tùy chọn: ghi một hash của message/metadata lên Ethereum để làm bằng chứng/không thể chối bỏ (chỉ metadata, không nội dung).
+
+6. Mô hình dữ liệu (lý thuyết)
+
+Mô tả các bảng/đối tượng dữ liệu (dạng NoSQL hoặc local storage).
+
+6.1 Entities chính
+
+UserProfile
+
+address (Ethereum address) — primary id
+
+displayName
+
+avatarCID (IPFS)
+
+publicKey (long-term encryption pubkey)
+
+lastSeen (optional)
+
+Conversation
+
+id (conversation id — có thể là deterministic hash)
+
+participants [addresses]
+
+type (direct/group)
+
+lastMessageId
+
+Message
+
+id (UUID / CID-hash)
+
+conversationId
+
+senderAddress
+
+timestamp
+
+ciphertext (binary / base64)
+
+payloadType (text/image/file)
+
+fileCID (nếu có)
+
+signature (optional)
+
+KeyStore (local)
+
+longTermKeyPair (public/private) — private lưu trên thiết bị, được bảo vệ
+
+ephemeral keys / ratchet state (nếu dùng double ratchet)
+
+IPFS Pin Info (nếu quản lý pinning)
+
+7. Thiết kế luồng hoạt động (mô tả các diagram bằng lời)
+
+Dưới đây là bản mô tả đủ để vẽ use-case, sequence, activity, class diagrams.
+
+7.1 Use case (chính)
+
+Đăng nhập bằng ví Ethereum.
+
+Gửi/nhận tin nhắn (1:1).
+
+Gửi/nhận tin nhắn group.
+
+Gửi file (upload IPFS + gửi CID).
+
+Thêm/xóa thành viên group.
+
+Backup/restore khóa cá nhân (local encrypted backup).
+
+7.2 Activity flow — Gửi tin nhắn 1:1
+
+Người dùng nhập nội dung → nhấn gửi.
+
+Client lấy public key của recipient (registry hoặc exchange via Waku handshake).
+
+Mã hoá nội dung bằng ephemeral session key / recipient public key.
+
+Nếu có file → upload IPFS → nhận CID → chèn vào payload.
+
+Tạo message object → sign (optional) → publish lên Waku topic tương ứng.
+
+Message được relay → recipient nhận → kiểm tra signature → giải mã → hiển thị.
+
+7.3 Sequence diagram (mô tả)
+
+Actors: Sender client, Waku network (relay), Recipient client, IPFS, Ethereum (optional).
+
+Sender → IPFS: upload file → IPFS trả CID.
+
+Sender → Sender Crypto Module: encrypt payload.
+
+Sender → Waku: publish message.
+
+Waku → Relay: forward → Recipient.
+
+Recipient → Crypto Module: verify + decrypt.
+
+Recipient UI: hiển thị.
+
+7.4 Class diagram (ý tưởng cho client)
+
+UserService (manage profiles)
+
+AuthService (wallet sign-in)
+
+KeyManager (generate/store keys, ratchet state)
+
+MessagingService (connect to Waku, publish/subscribe)
+
+IPFSService (upload/download)
+
+Storage (local db for messages, conversations)
+
+UI Components (ConversationList, ChatWindow, FilePicker)
+
+8. Cơ chế mã hoá & quản lý khóa (chi tiết lý thuyết)
+
+Critical phần cho bảo mật.
+
+8.1 Phương án E2EE (gợi ý)
+
+Signal Protocol / Double Ratchet: cung cấp E2EE, forward secrecy, future secrecy cho 1:1.
+
+Group chat: dùng symmetric group key (Megolm-like) hoặc libsignal groups; quản lý chuyển chìa khoá khi có thành viên mới/ra.
+
+Asymmetric key pairs:
+
+Long-term identity key (x25519/Curve25519).
+
+Signed pre-keys / one-time pre-keys (giúp establish session).
+
+Ephemeral keys: để đạt forward secrecy.
+
+8.2 Đăng nhập & xác thực (Sign-in with Ethereum)
+
+User proves ownership of Ethereum address bằng cách ký một challenge nonce.
+
+Sau khi verify, hệ thống tin rằng address đó là identity public key (kết hợp với public encryption key).
+
+Lưu ý: address != encryption key; cần mapping/address → encryption public key (được publish ra qua smart contract registry hoặc exchange trực tiếp via Waku handshake).
+
+8.3 Quản lý khóa tại client
+
+Private keys lưu cục bộ, được mã hoá bằng passphrase khi backup.
+
+Không gửi private key lên remote.
+
+Backup cục bộ (file encrypted) hoặc mnemonic encrypted.
+
+Khi reset device: restore bằng passphrase và re-establish sessions.
+
+8.4 Metadata protection
+
+Padding messages, chèn dummy traffic (nếu cần) để giảm khả năng phân tích metadata.
+
+Sử dụng topics/rooms hashed để tránh reveal explicit IDs.
+
+9. Message format (đề xuất)
+
+Một message object lý thuyết:
+
+header:
+
+version
+
+conversationId / topic
+
+senderPublicKey
+
+timestamp
+
+msgType (text/image/file/metadata)
+
+body:
+
+ciphertext (base64)
+
+fileCID (nếu có)
+
+signature (sender signs header or ciphertext)
+
+optional:
+
+messageHash (for integrity)
+
+recipientHint (if needed)
+
+10. Tích hợp IPFS (chi tiết)
+
+Khi người dùng gửi file: client upload lên IPFS node (local hoặc public gateway) → nhận CID.
+
+Chỉ gửi CID trong message.
+
+Để đảm bảo availability có thể sử dụng pinning service (hoặc các node riêng để pin).
+
+Vấn đề privacy: files trên IPFS công khai theo mặc định — nếu file nhạy cảm, mã hoá file trước khi upload, rồi upload ciphertext; trong message gửi CID và khoá được mã hoá cho recipient.
+
+11. Tích hợp Ethereum (chi tiết)
+
+Registry contract (tuỳ chọn): lưu mapping address → public encryption key (không nhạy cảm). Contract nên lưu data tối thiểu.
+
+Policy: tránh on-chain lưu dữ liệu nhạy cảm; chỉ lưu public key hoặc hash không nhạy cảm.
+
+Gas & UX: cập nhật on-chain gây phí; cung cấp cách off-chain publish public key (ví dụ: publish via Waku handshake) để tránh tốn gas.
+
+12. Các vấn đề phi tập trung & trade-offs
+
+Availability vs Privacy: sử dụng relay nodes giúp deliver khi offline nhưng tăng metadata leakage.
+
+Scalability: pub/sub phi tập trung gặp thách thức khi số lượng người dùng lớn.
+
+UX: đăng nhập bằng ví, key management khó với người thường — cần UI hướng dẫn đơn giản.
+
+Costs: tránh on-chain storage để giảm chi phí.
+
+13. Kiểm thử & Đánh giá (testing plan)
+
+Mục tiêu kiểm thử: chức năng, bảo mật, hiệu năng, UX.
+
+13.1 Kiểm thử chức năng
+
+Test cases cho login, gửi/nhận tin nhắn, gửi file, group chat, offline sync.
+
+Trường hợp lỗi: mất kết nối, file không tìm thấy, key mismatch.
+
+13.2 Kiểm thử bảo mật
+
+Kiểm tra E2EE: verify chỉ recipient giải mã được.
+
+Kiểm thử forward secrecy: rotate keys và kiểm chứng cũ không giải mã được.
+
+Threat model: man-in-the-middle, malicious relay, metadata analysis.
+
+Penetration testing: giả lập tấn công replay, tampering.
+
+13.3 Kiểm thử hiệu năng
+
+Latency: đo thời gian gửi → nhận.
+
+Throughput: số message / giây.
+
+Resource: CPU, RAM trên devices.
+
+13.4 Đánh giá UX
+
+Thử nghiệm người dùng: ease-of-use login, onboarding, gửi file, giải thích E2EE.
+
+Thu thập feedback và đo KPI (time-to-send, task success rate).

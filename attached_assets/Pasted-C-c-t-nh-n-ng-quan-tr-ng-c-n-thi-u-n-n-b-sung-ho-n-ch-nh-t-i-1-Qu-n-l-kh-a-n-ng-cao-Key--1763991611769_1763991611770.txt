@@ -1,0 +1,122 @@
+Các tính năng quan trọng còn thiếu (nên bổ sung để hoàn chỉnh đề tài)
+1. Quản lý khóa nâng cao (Key Lifecycle) – rất quan trọng
+
+Bạn mới có:
+✔ Tạo cặp khóa cơ bản
+
+Nên bổ sung:
+
+Thay đổi/rotate khóa (Key Rotation) → để mô tả Forward Secrecy ở mức đơn giản
+
+Lưu trữ private key an toàn (encrypt private key bằng password)
+
+Backup & Restore key (file .json mã hóa giống keystore của Ethereum)
+
+Cơ chế trao đổi public key giữa hai user (Key Exchange protocol mô phỏng)
+
+→ Phần này tăng độ chuyên sâu bảo mật.
+
+2. Tạo Conversation ID (deterministic)
+
+Hiện bạn có:
+✔ Danh sách cuộc trò chuyện
+
+Nên bổ sung:
+
+Quy tắc sinh conversationId:
+→ ví dụ: hash(EthereumAddress_A + EthereumAddress_B)
+
+Điều này giúp mô phỏng cách dApp thật cấu trúc topic/chatroom.
+
+3. Metadata Security (ở mức mô phỏng)
+
+Ngay cả bản demo cũng nên đề cập:
+
+Ẩn address thành alias
+
+Hash tên room/topic
+
+Thêm timestamp random padding
+
+Không cần triển khai phức tạp nhưng lý thuyết giúp đạt chuẩn dApp phi tập trung.
+
+4. Message Integrity
+
+Bạn có mã hóa, nhưng còn thiếu:
+
+Message Signature (sender ký tin nhắn)
+
+Verify signature khi nhận
+
+→ Bảo đảm tin nhắn không bị sửa đổi.
+
+5. Offline-first
+
+Bạn đã có local storage cho tin nhắn, nhưng nên thêm:
+
+Gửi tin nhắn khi offline → tự động gửi lại khi online
+
+Hiển thị trạng thái message: sending → sent → delivered (giả lập)
+
+Đây là điểm cộng lớn về UX.
+
+6. Real-time simulation nên có thêm trạng thái
+
+Hiện bạn có WebSocket để mô phỏng real-time.
+
+Bạn nên thêm:
+
+Trạng thái user online/offline
+
+“Đã xem” (read receipt) mô phỏng
+
+“Đang nhập…” (typing indicator)
+
+7. Mô phỏng IPFS tốt hơn
+
+Bạn có:
+✔ Upload file + local storage mô phỏng IPFS
+
+Có thể bổ sung:
+
+Sinh CID thật bằng SHA-256 của file
+
+Lưu file trong "IPFS local folder"
+
+Cơ chế “pinning” mô phỏng
+
+Delay lấy file để mô phỏng mạng phân tán
+
+8. Cơ chế đồng bộ nhiều thiết bị
+
+Dù mô phỏng, nhưng nên mô tả:
+
+Khi user đăng nhập bằng cùng ví trên thiết bị khác → tải profile + tin nhắn đã mã hóa
+
+Không cần backend thật, chỉ cần lý thuyết.
+
+9. Phân tách thành 3 Layer rõ ràng
+
+Để bài làm đạt chuẩn học thuật:
+
+Presentation Layer – React giao diện
+
+Crypto Layer – mã hóa, ký, quản lý khóa
+
+Storage Layer – IndexedDB + mô phỏng IPFS
+
+Network Layer – WebSocket + mô phỏng Waku
+
+Như vậy toàn bộ kiến trúc sẽ rõ ràng và chuyên nghiệp.
+
+10. Vấn đề bảo mật cần mô tả
+
+Nên có thêm trong tài liệu:
+
+Threat model cơ bản: MITM, pretend identity
+
+Cơ chế chống giả mạo danh tính: verify address + signature
+
+Cơ chế chống replay attack (nonce hoặc timestamp)
+
+Không cần code, chỉ cần lý thuyết.
