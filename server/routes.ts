@@ -37,7 +37,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const messageRateLimit = new Map<string, { count: number; resetTime: number }>(); // userAddress -> rate limit info
   const MAX_MESSAGES_PER_MINUTE = 10; // Reduced from 30 to prevent spam
 
-  // Health check endpoint for deployment platforms
+  // Health check endpoint
   app.get('/api/health', (req, res) => {
     res.status(200).json({ 
       status: 'ok', 

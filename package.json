@@ -11,16 +11,7 @@
     "start": "node dist/index.js",
     "start:prod": "cross-env NODE_ENV=production tsx server/index-prod.ts",
     "check": "tsc",
-    "db:push": "drizzle-kit push",
-    "deploy": "vercel --prod",
-    "deploy:vercel": "vercel --prod",
-    "deploy:docker": "docker build -t decentralchat . && docker run -p 4001:4001 decentralchat",
-    "deploy:railway": "railway deploy",
-    "railway:login": "railway login",
-    "railway:status": "railway status",
-    "test:deployment": "node test-deployment.js",
-    "test:deployment:prod": "TEST_URL=$DEPLOYMENT_URL node test-deployment.js",
-    "vercel-build": "npm run build"
+    "db:push": "drizzle-kit push"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

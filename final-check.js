@@ -213,7 +213,7 @@ if (allTestsPassed) {
   console.log('- Error handling: PASSED');
   console.log('- Encryption implementation: PASSED');
   console.log('- Server configuration: PASSED');
-  console.log('\n🚀 Ready to deploy with: npm run build && npm start');
+  console.log('\n🚀 Ready to run with: npm run build && npm start');
 } else {
   console.log('\n❌ SOME TESTS FAILED! Please fix the issues above.');
   process.exit(1);
